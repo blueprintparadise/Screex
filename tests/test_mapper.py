@@ -26,3 +26,11 @@ def test_frame_to_ascii_shape():
 def test_edge_magnitude_uniform_is_zero():
     flat = np.full((8, 8), 128, dtype=np.uint8)
     assert int(mapper.edge_magnitude(flat).max()) == 0
+
+
+def test_edge_magnitude_preserves_changes_along_a_single_axis():
+    row = np.array([[0, 0, 20]], dtype=np.uint8)
+    expected = np.array([[0, 127, 255]], dtype=np.uint8)
+    np.testing.assert_array_equal(mapper.edge_magnitude(row), expected)
+    np.testing.assert_array_equal(mapper.edge_magnitude(row.T), expected.T)
+    np.testing.assert_array_equal(mapper.edge_magnitude(row[:, :1]), [[0]])

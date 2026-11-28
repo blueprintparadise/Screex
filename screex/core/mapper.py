@@ -20,7 +20,8 @@ def auto_rows(width: int, height: int, cols: int, char_aspect: float = 2.0) -> i
 
 def edge_magnitude(gray: np.ndarray) -> np.ndarray:
     g = np.asarray(gray, dtype=np.float32)
-    gy, gx = np.gradient(g)
+    gy = np.gradient(g, axis=0) if g.shape[0] > 1 else np.zeros_like(g)
+    gx = np.gradient(g, axis=1) if g.shape[1] > 1 else np.zeros_like(g)
     mag = np.hypot(gx, gy)
     peak = float(mag.max())
     if peak > 0:
