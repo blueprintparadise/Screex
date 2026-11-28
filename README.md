@@ -131,7 +131,7 @@ path/to/recording.screex/
 | `--change-threshold` | `0.04` | mean frame-to-frame intensity change (0–1) that starts a new UI state; also fires on cumulative drift from the state's anchor frame (catches slow scrolls/fades). Lower = more states, higher = fewer |
 | `--text-threshold` | `0.80` | **(default text mode)** start a new state when on-screen text similarity vs the current state drops below this (0–1) |
 | `--motion-epsilon` | `0.003` | skip OCR on frames essentially identical to the previous one (performance only) |
-| `--fast` | off | motion-only segmentation (no per-frame OCR) — faster, but misses subtle local changes |
+| `--fast` | off | motion-only segmentation with OCR on keyframes. Visual changes produce separate states even when the keyframes have no text. Subtle local changes can be missed |
 | `--ocr-threads` | `2` | onnxruntime intra-op threads for OCR — 2 is ~3.85× faster than the library default on typical CPUs; `0` = library default |
 | `--no-audio` | off | skip speech-to-text narration (on by default when `screex[audio]` is installed) |
 | `--whisper-model` | `base` | faster-whisper model for narration (`tiny`/`base`/`small`/`medium`) |
