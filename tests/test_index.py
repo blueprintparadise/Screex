@@ -107,6 +107,17 @@ def test_compact_dict_drops_diffs_boxes_interactions():
         assert "boxes" not in s and "interactions" not in s
 
 
+def test_load_compact_index_restores_shared_text_to_each_state():
+    original = _compact_index()
+    compact = original.compact_dict()
+    loaded = ScreenIndex.from_dict(compact)
+
+    for before, after in zip(original.states, loaded.states):
+        assert set(after.ocr_text) == set(before.ocr_text)
+    assert loaded.states[0].ocr_text == ["Edit", "File", "Hello"]
+    assert loaded.compact_dict() == compact
+
+
 def test_compact_dict_factors_persistent_ui():
     d = _compact_index().compact_dict()
     assert set(d["persistent_ui"]) == {"File", "Edit"}     # present in every state
