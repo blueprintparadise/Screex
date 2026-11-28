@@ -34,3 +34,12 @@ def test_edge_magnitude_preserves_changes_along_a_single_axis():
     np.testing.assert_array_equal(mapper.edge_magnitude(row), expected)
     np.testing.assert_array_equal(mapper.edge_magnitude(row.T), expected.T)
     np.testing.assert_array_equal(mapper.edge_magnitude(row[:, :1]), [[0]])
+
+
+def test_frame_to_ascii_renders_edges_after_resizing_to_one_row_or_column():
+    gray = np.tile(np.repeat([0, 0, 240], 20).astype(np.uint8), (2, 1))
+    assert mapper.frame_to_ascii(gray, cols=3, edge=True, ramp=" .+*") == " .*"
+    lines = mapper.frame_to_ascii(gray.T, cols=1, edge=True).splitlines()
+    assert len(lines) == mapper.auto_rows(2, 60, 1)
+    assert all(len(line) == 1 for line in lines)
+    assert any(line != " " for line in lines)
