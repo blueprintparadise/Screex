@@ -118,6 +118,16 @@ def test_load_compact_index_restores_shared_text_to_each_state():
     assert loaded.compact_dict() == compact
 
 
+def test_load_compact_index_rejects_malformed_shared_lines():
+    import pytest
+
+    compact = _compact_index().compact_dict()
+    for invalid in ("File", [42], None):
+        compact["persistent_ui"] = invalid
+        with pytest.raises(ValueError, match="persistent_ui must be a list of strings"):
+            ScreenIndex.from_dict(compact)
+
+
 def test_compact_dict_factors_persistent_ui():
     d = _compact_index().compact_dict()
     assert set(d["persistent_ui"]) == {"File", "Edit"}     # present in every state

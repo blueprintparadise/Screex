@@ -118,6 +118,8 @@ class ScreenIndex:
             raise ValueError(f"invalid ScreenIndex: missing {', '.join(missing)}")
 
         persistent_ui = d.get("persistent_ui", [])
+        if not isinstance(persistent_ui, list) or not all(isinstance(line, str) for line in persistent_ui):
+            raise ValueError("invalid ScreenIndex: persistent_ui must be a list of strings")
 
         def _state(payload: dict[str, Any]) -> ScreenState:
             required_state = ("idx", "t_start", "t_end", "thumbnail", "keyframe")
