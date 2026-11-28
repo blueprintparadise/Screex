@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+import unicodedata
 
 _engines: dict = {}
 
@@ -85,10 +85,18 @@ def extract_text(
 
 
 def normalize_line(line: str) -> str:
-    """Canonical form of an OCR line for noise-tolerant comparison:
-    lowercase, drop non-alphanumeric glyphs, collapse whitespace."""
-    cleaned = re.sub(r"[^0-9a-z]+", " ", line.lower())
-    return " ".join(cleaned.split())
+    """Return case-folded Unicode words, keeping marks attached to their letters."""
+    words = []
+    word: list[str] = []
+    for char in unicodedata.normalize("NFC", line.casefold()):
+        if char.isalnum() or (word and unicodedata.category(char).startswith("M")):
+            word.append(char)
+        elif word:
+            words.append("".join(word))
+            word.clear()
+    if word:
+        words.append("".join(word))
+    return " ".join(words)
 
 
 def text_diff(prev_lines: list[str], cur_lines: list[str]) -> tuple[list[str], list[str]]:
@@ -100,13 +108,14 @@ def text_diff(prev_lines: list[str], cur_lines: list[str]) -> tuple[list[str], l
     count rather than collapsed."""
     from collections import Counter
 
-    prev_norm = Counter(normalize_line(line) for line in prev_lines if normalize_line(line))
-    cur_norm = Counter(normalize_line(line) for line in cur_lines if normalize_line(line))
+    prev_keys = [normalize_line(line) for line in prev_lines]
+    cur_keys = [normalize_line(line) for line in cur_lines]
+    prev_norm = Counter(prev_keys)
+    cur_norm = Counter(cur_keys)
 
     added: list[str] = []
     seen: Counter[str] = Counter()
-    for line in cur_lines:
-        n = normalize_line(line)
+    for line, n in zip(cur_lines, cur_keys):
         if not n:
             continue
         seen[n] += 1
@@ -115,8 +124,7 @@ def text_diff(prev_lines: list[str], cur_lines: list[str]) -> tuple[list[str], l
 
     removed: list[str] = []
     seen = Counter()
-    for line in prev_lines:
-        n = normalize_line(line)
+    for line, n in zip(prev_lines, prev_keys):
         if not n:
             continue
         seen[n] += 1
@@ -129,8 +137,8 @@ def text_diff(prev_lines: list[str], cur_lines: list[str]) -> tuple[list[str], l
 def text_similarity(a_lines, b_lines) -> float:
     """Jaccard similarity (0..1) of two OCR line sets using normalized lines.
     Two empty texts are considered identical (1.0)."""
-    a = {normalize_line(x) for x in a_lines if normalize_line(x)}
-    b = {normalize_line(x) for x in b_lines if normalize_line(x)}
+    a = set(map(normalize_line, a_lines)) - {""}
+    b = set(map(normalize_line, b_lines)) - {""}
     if not a and not b:
         return 1.0
     if not a or not b:

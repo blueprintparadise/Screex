@@ -75,3 +75,13 @@ def test_segment_by_text_skips_ocr_on_identical_frames():
                                         text_threshold=0.5, motion_epsilon=0.01))
     assert len(segs) == 1
     assert len(calls) == 1  # only the first frame is OCR'd; identical frames skip OCR
+
+
+def test_text_segmentation_splits_on_distinct_chinese_labels():
+    frames = _frames([(0.0, 0), (0.5, 0), (1.0, 200), (1.5, 200)])
+
+    def recognize(frame):
+        return ["保存"] if frame[0, 0, 0] == 0 else ["取消"]
+
+    states = list(segment.segment_by_text(frames, recognize))
+    assert [(s.t_start, s.ocr_text) for s in states] == [(0.0, ["保存"]), (1.0, ["取消"])]

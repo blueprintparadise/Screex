@@ -33,6 +33,19 @@ def test_text_diff_added_and_removed():
     assert removed == ["a"]
 
 
+def test_text_diff_preserves_original_non_latin_labels():
+    assert ocr.text_similarity(["保存"], ["取消"]) == 0.0
+    assert ocr.text_diff(["保存"], ["取消！"]) == (["取消！"], ["保存"])
+    assert ocr.text_diff(["ФАЙЛ"], ["файл"]) == ([], [])
+
+
+def test_normalize_unicode_equivalence_and_significant_marks():
+    assert ocr.text_similarity(["Café"], ["CAFE\u0301"]) == 1.0
+    assert ocr.text_similarity(["Straße"], ["STRASSE"]) == 1.0
+    assert ocr.text_similarity(["दिन"], ["दीन"]) == 0.0
+    assert ocr.normalize_line("—_!\u0301") == ""
+
+
 def test_text_diff_empty_prev():
     added, removed = ocr.text_diff([], ["x", "y"])
     assert added == ["x", "y"]
