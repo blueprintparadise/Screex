@@ -107,6 +107,21 @@ def test_clean_frames_dir_removes_legacy_generated_files(tmp_path):
     assert list(p.name for p in frames.iterdir()) == [".screex-generated"]
 
 
+def test_analyze_writes_single_column_edge_artifacts(moving_square_video, tmp_path):
+    from screex.cli import main
+
+    out = tmp_path / "edges"
+    main(["analyze", str(moving_square_video), "--edge", "--cols", "1",
+          "--max-frames", "1", "--out", str(out)])
+
+    manifest = Manifest.load(out / "manifest.json")
+    assert manifest.cols == 1
+    assert len(manifest.frames) == 1
+    frame = manifest.frames[0]
+    assert (out / frame.ascii).read_text(encoding="utf-8") == " "
+    assert (out / frame.png).is_file()
+
+
 def test_analyze_exports_fractional_sampling_times(moving_square_video, tmp_path):
     from screex.cli import main
 
