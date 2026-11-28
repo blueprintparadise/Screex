@@ -174,7 +174,10 @@ screex search path/to/recording.screex/index.json "error"  # states whose text m
 screex search …/index.json --event click --since 5 --until 20   # by event type / time window
 ```
 
-Both accept `--json` for machine-readable output.
+Both accept `--json` for machine-readable output. You can also pass a compact JSON file
+created by `screex transcript --format json`. The loader places each shared UI label once
+at the start of every state's OCR lines. Use the original index when line order or repeated
+occurrences of a shared label matter.
 
 ### What `index.json` contains
 A `schema_version`, the source `video`/`duration`/`sampled_fps`, and an ordered list of

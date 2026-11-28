@@ -117,6 +117,10 @@ class ScreenIndex:
         if missing:
             raise ValueError(f"invalid ScreenIndex: missing {', '.join(missing)}")
 
+        persistent_ui = d.get("persistent_ui", [])
+        if not isinstance(persistent_ui, list) or not all(isinstance(line, str) for line in persistent_ui):
+            raise ValueError("invalid ScreenIndex: persistent_ui must be a list of strings")
+
         def _state(payload: dict[str, Any]) -> ScreenState:
             required_state = ("idx", "t_start", "t_end", "thumbnail", "keyframe")
             missing_state = [key for key in required_state if key not in payload]
@@ -128,7 +132,7 @@ class ScreenIndex:
                 t_end=payload["t_end"],
                 thumbnail=payload["thumbnail"],
                 keyframe=payload["keyframe"],
-                ocr_text=payload.get("ocr_text", []),
+                ocr_text=persistent_ui + payload.get("ocr_text", []),
                 text_added=payload.get("text_added", []),
                 text_removed=payload.get("text_removed", []),
                 boxes=payload.get("boxes", []),
