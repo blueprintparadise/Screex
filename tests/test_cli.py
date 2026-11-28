@@ -193,7 +193,7 @@ def test_index_keyframe_budget_scores_salience_and_curates(screencast_video, tmp
     assert all((out / c["keyframe"]).exists() for c in curated)
 
 
-def test_fast_index_keeps_textless_motion_states(screencast_video, tmp_path, monkeypatch):
+def test_fast_index_keeps_textless_motion_states(screencast_video, tmp_path, monkeypatch, capsys):
     from screex.cli import index
     from screex.core import ocr
     from screex.core.index import ScreenIndex
@@ -205,6 +205,9 @@ def test_fast_index_keeps_textless_motion_states(screencast_video, tmp_path, mon
     assert [state.ocr_text for state in states] == [[], []]
     assert states[0].t_end < states[1].t_start
     assert states[0].keyframe != states[1].keyframe
+    diagnostics = capsys.readouterr().err
+    assert "no on-screen text detected" in diagnostics
+    assert "re-run with --fast" not in diagnostics
 
 
 def test_index_merges_duplicate_text_states(dup_text_video, tmp_path):

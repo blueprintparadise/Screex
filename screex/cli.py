@@ -358,8 +358,10 @@ def index(recording, fps=2.0, change_threshold=0.04, thumb_width=320, out=None,
     screen_index.save(index_path)
     _log(quiet, f"index: {len(states)} states -> {index_path}")
     if not _index_has_text(states):
-        _log(quiet, "index: no on-screen text detected — text mode can't split this; "
-                    "re-run with --fast for visual (motion) states")
+        message = "index: no on-screen text detected"
+        if not fast:
+            message += " — re-run with --fast for visual (motion) states"
+        _log(quiet, message)
     elif len(states) == 1 and duration > 3:
         _log(quiet, "index: only 1 state for a >3s recording — try a lower "
                     "--text-threshold or a higher --fps (or drop --fast)")
