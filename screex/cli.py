@@ -259,7 +259,8 @@ def index(recording, fps=2.0, change_threshold=0.04, thumb_width=320, out=None,
 
         # Merge near-identical consecutive UI states (cheap dedup) instead of emitting
         # a new state + extra image files for what is effectively the same screen.
-        if states and ocr.text_similarity(states[-1].ocr_text, text) >= dedupe_threshold:
+        if (states and (not fast or (prev_ocr and text))
+                and ocr.text_similarity(prev_ocr, text) >= dedupe_threshold):
             states[-1].t_end = round(seg.t_end, 3)
             _log(quiet, f"index: merged near-duplicate state at {seg.t_end:.1f}s")
             continue

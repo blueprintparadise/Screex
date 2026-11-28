@@ -193,6 +193,20 @@ def test_index_keyframe_budget_scores_salience_and_curates(screencast_video, tmp
     assert all((out / c["keyframe"]).exists() for c in curated)
 
 
+def test_fast_index_keeps_textless_motion_states(screencast_video, tmp_path, monkeypatch):
+    from screex.cli import index
+    from screex.core import ocr
+    from screex.core.index import ScreenIndex
+
+    monkeypatch.setattr(ocr, "extract_text", lambda *args, **kwargs: [])
+    path = index(screencast_video, fps=4, change_threshold=0.01, out=tmp_path / "fast",
+                 fast=True, audio=False)
+    states = ScreenIndex.load(path).states
+    assert [state.ocr_text for state in states] == [[], []]
+    assert states[0].t_end < states[1].t_start
+    assert states[0].keyframe != states[1].keyframe
+
+
 def test_index_merges_duplicate_text_states(dup_text_video, tmp_path):
     from screex.cli import index
     from screex.core.index import ScreenIndex
