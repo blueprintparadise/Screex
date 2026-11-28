@@ -214,12 +214,14 @@ def test_index_merges_duplicate_text_states(dup_text_video, tmp_path):
     from screex.cli import index
     from screex.core.index import ScreenIndex
 
-    out = tmp_path / "work_dup"
-    index_path = index(str(dup_text_video), fps=4.0, change_threshold=0.03, out=str(out))
-    si = ScreenIndex.load(index_path)
-    # two visual segments, identical text -> merged into a single state
-    assert len(si.states) == 1
-    assert si.states[0].t_end >= si.states[0].t_start
+    for fast in (False, True):
+        out = tmp_path / ("fast" if fast else "text")
+        index_path = index(dup_text_video, fps=4.0, change_threshold=0.03, out=out,
+                           fast=fast, audio=False)
+        si = ScreenIndex.load(index_path)
+        assert len(si.states) == 1
+        assert si.states[0].ocr_text
+        assert si.states[0].t_end >= si.states[0].t_start
 
 
 def test_index_jpg_keyframes_and_clean_rerun(screencast_video, tmp_path):
