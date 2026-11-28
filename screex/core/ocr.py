@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+import unicodedata
 
 _engines: dict = {}
 
@@ -85,10 +85,18 @@ def extract_text(
 
 
 def normalize_line(line: str) -> str:
-    """Canonical form of an OCR line for noise-tolerant comparison:
-    lowercase, drop non-alphanumeric glyphs, collapse whitespace."""
-    cleaned = re.sub(r"[^0-9a-z]+", " ", line.lower())
-    return " ".join(cleaned.split())
+    """Return case-folded Unicode words, keeping marks attached to their letters."""
+    words = []
+    word: list[str] = []
+    for char in unicodedata.normalize("NFC", line.casefold()):
+        if char.isalnum() or (word and unicodedata.category(char).startswith("M")):
+            word.append(char)
+        elif word:
+            words.append("".join(word))
+            word.clear()
+    if word:
+        words.append("".join(word))
+    return " ".join(words)
 
 
 def text_diff(prev_lines: list[str], cur_lines: list[str]) -> tuple[list[str], list[str]]:
