@@ -259,7 +259,8 @@ def index(recording, fps=2.0, change_threshold=0.04, thumb_width=320, out=None,
 
         # Merge near-identical consecutive UI states (cheap dedup) instead of emitting
         # a new state + extra image files for what is effectively the same screen.
-        if states and ocr.text_similarity(states[-1].ocr_text, text) >= dedupe_threshold:
+        if (states and (not fast or (prev_ocr and text))
+                and ocr.text_similarity(prev_ocr, text) >= dedupe_threshold):
             states[-1].t_end = round(seg.t_end, 3)
             _log(quiet, f"index: merged near-duplicate state at {seg.t_end:.1f}s")
             continue
@@ -357,8 +358,10 @@ def index(recording, fps=2.0, change_threshold=0.04, thumb_width=320, out=None,
     screen_index.save(index_path)
     _log(quiet, f"index: {len(states)} states -> {index_path}")
     if not _index_has_text(states):
-        _log(quiet, "index: no on-screen text detected — text mode can't split this; "
-                    "re-run with --fast for visual (motion) states")
+        message = "index: no on-screen text detected"
+        if not fast:
+            message += " — re-run with --fast for visual (motion) states"
+        _log(quiet, message)
     elif len(states) == 1 and duration > 3:
         _log(quiet, "index: only 1 state for a >3s recording — try a lower "
                     "--text-threshold or a higher --fps (or drop --fast)")
