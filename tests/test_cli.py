@@ -417,6 +417,26 @@ def test_cli_info_json(tmp_path, capsys):
     assert out["persistent_ui_lines"] == 1
 
 
+def test_cli_queries_shared_text_in_exported_compact_transcript(tmp_path, capsys):
+    import json
+
+    from screex.cli import main
+
+    compact = tmp_path / "compact.json"
+    main(["transcript", "--from-index", str(_save_index(tmp_path)), "--format", "json",
+          "-o", str(compact)])
+    capsys.readouterr()
+
+    main(["search", str(compact), "Menu", "--json"])
+    hits = json.loads(capsys.readouterr().out)
+    assert [(hit["idx"], hit["matches"]) for hit in hits] == [(0, ["Menu"]), (1, ["Menu"])]
+
+    main(["info", str(compact), "--json"])
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["persistent_ui_lines"] == 1
+    assert summary["ocr_lines"] == 4
+
+
 def test_cli_search_text_and_event(tmp_path, capsys):
     from screex.cli import main
     main(["search", str(_save_index(tmp_path)), "error"])
